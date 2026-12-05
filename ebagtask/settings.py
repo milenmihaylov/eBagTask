@@ -20,6 +20,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "rest_framework.authtoken",
     "catalog",
 ]
 
@@ -87,3 +89,16 @@ STATIC_URL = "static/"
 # in production they belong in object storage or behind a web server.
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+REST_FRAMEWORK = {
+    # Token first: an anonymous write then gets 401 with a WWW-Authenticate
+    # header. With SessionAuthentication first it would be 403.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Safe default: a new view is read-only for the public unless it says otherwise.
+    "DEFAULT_PERMISSION_CLASSES": ["catalog.permissions.IsAdminOrReadOnly"],
+    "DEFAULT_PAGINATION_CLASS": "catalog.pagination.DefaultPagination",
+}
