@@ -15,6 +15,8 @@ def to_cents(amount: Decimal) -> int:
 class Category(models.Model):
     # Unique across the whole table, whether the category is a parent or a child.
     name = models.CharField(max_length=255, unique=True)
+    # Bulgarian name. Optional; uniqueness is enforced on the English name only.
+    name_bg = models.CharField("name (Bulgarian)", max_length=255, blank=True)
     parent = models.ForeignKey(
         "self",
         null=True,
@@ -57,7 +59,9 @@ class Category(models.Model):
 
 class Product(models.Model):
     title = models.CharField(max_length=255)
+    title_bg = models.CharField("title (Bulgarian)", max_length=255, blank=True)
     description = models.TextField(blank=True, null=True)
+    description_bg = models.TextField("description (Bulgarian)", blank=True, null=True)
     image = models.ImageField(upload_to="products/%Y/%m/", blank=True, null=True)
     sku = models.CharField("SKU", max_length=64, unique=True)
     # Money is stored as whole cents so arithmetic and comparisons are exact.

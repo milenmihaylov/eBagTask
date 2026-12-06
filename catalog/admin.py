@@ -7,9 +7,9 @@ from .models import Category, Product
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "parent")
+    list_display = ("name", "name_bg", "parent")
     list_select_related = ("parent",)
-    search_fields = ("name",)
+    search_fields = ("name", "name_bg")
 
 
 class ProductAdminForm(forms.ModelForm):
@@ -35,8 +35,10 @@ class ProductAdmin(admin.ModelAdmin):
     form = ProductAdminForm
     fields = (
         "title",
+        "title_bg",
         "sku",
         "description",
+        "description_bg",
         "category",
         "price",
         "image",
@@ -59,7 +61,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_display_links = ("thumbnail", "title")
     list_select_related = ("category",)
     list_filter = ("is_active", "in_stock", "category")
-    search_fields = ("title", "sku")
+    search_fields = ("title", "title_bg", "sku")
 
     @admin.display(description="Image")
     def thumbnail(self, obj):

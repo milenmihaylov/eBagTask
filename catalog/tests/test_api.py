@@ -119,6 +119,31 @@ class CatalogAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(self.client.get(url).status_code, status.HTTP_404_NOT_FOUND)
 
+    # --- Bulgarian text ---
+
+    def test_bulgarian_fields_are_stored_and_returned(self):
+        self.client.force_authenticate(self.admin)
+
+        category = self.client.post(
+            reverse("category-list"), {"name": "Tea", "name_bg": "Чай"}, format="json"
+        )
+        product = self.client.post(
+            reverse("product-list"),
+            self.product_payload(
+                title_bg="Портокалов сок",
+                description_bg="Сок от портокали.",
+                category=category.data["id"],
+            ),
+            format="json",
+        )
+
+        self.assertEqual(category.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(category.data["name_bg"], "Чай")
+        self.assertEqual(product.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(product.data["title_bg"], "Портокалов сок")
+        self.assertEqual(product.data["description_bg"], "Сок от портокали.")
+        self.assertEqual(product.data["category_name_bg"], "Чай")
+
     # --- category rules ---
 
     def test_category_cannot_become_its_own_descendant(self):
