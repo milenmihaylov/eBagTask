@@ -2,6 +2,9 @@ from decimal import Decimal
 
 from django.db import connection
 from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from catalog.models import Category, Product
 from catalog.search import search_products
@@ -168,3 +171,59 @@ class SearchProductsTests(CatalogFixture, TestCase):
         with connection.cursor() as cursor:
             cursor.execute("SHOW pg_trgm.strict_word_similarity_threshold")
             self.assertEqual(cursor.fetchone()[0], "0.3")
+
+
+class ProductSearchAPITests(CatalogFixture, APITestCase):
+    def search(self, **params):
+        return self.client.get(reverse("product-search"), params)
+
+    def test_anonymous_search_with_a_cyrillic_typo(self):
+        response = self.search(q="ябалка")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(list(response.data), ["count", "next", "previous", "results"])
+        self.assertEqual(response.data["count"], 2)
+        item = response.data["results"][0]
+        self.assertEqual(item["sku"], JUICE)
+        self.assertEqual(item["price"], "2.42")
+        self.assertEqual(item["title_bg"], "Студено Пресован Сок Freshko Зелена Ябълка 100%")
+        self.assertEqual(item["category_name"], "Juices and nectars")
+
+    def test_filters_are_read_from_the_query_string(self):
+        response = self.search(
+            min_price="2", max_price="5", category=self.drinks.pk, in_stock="true"
+        )
+
+        self.assertEqual([item["sku"] for item in response.data["results"]], [JUICE])
+
+    def test_pagination_keeps_the_query(self):
+        response = self.search(q="ябълки", page_size=2)
+
+        self.assertEqual(response.data["count"], 4)
+        self.assertEqual(len(response.data["results"]), 2)
+        self.assertIn("q=", response.data["next"])
+
+    def test_invalid_values_return_400(self):
+        cases = [
+            ({"min_price": "abc"}, "min_price"),
+            ({"min_price": "5", "max_price": "1"}, "min_price"),
+            ({"category": "999999"}, "category"),
+            ({"ordering": "weight"}, "ordering"),
+            ({"in_stock": "maybe"}, "in_stock"),
+        ]
+        for params, field in cases:
+            with self.subTest(params=params):
+                response = self.search(**params)
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn(field, response.data)
+
+    def test_omitted_in_stock_is_not_treated_as_false(self):
+        self.assertEqual(self.search().data["count"], 5)
+
+    def test_query_count_is_fixed(self):
+        # One COUNT for pagination, one SELECT joined to category.
+        with self.assertNumQueries(2):
+            response = self.search(q="ябълка")
+
+        self.assertEqual(response.data["count"], 4)

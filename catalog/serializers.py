@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from .models import Category, Product
+from .search import ORDERINGS
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -42,3 +43,29 @@ class ProductSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+
+class ProductSearchParamsSerializer(serializers.Serializer):
+    """Validates the query string of the product search endpoint."""
+
+    q = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    min_price = serializers.DecimalField(
+        required=False, max_digits=9, decimal_places=2, min_value=Decimal("0")
+    )
+    max_price = serializers.DecimalField(
+        required=False, max_digits=9, decimal_places=2, min_value=Decimal("0")
+    )
+    category = serializers.PrimaryKeyRelatedField(required=False, queryset=Category.objects.all())
+    in_stock = serializers.BooleanField(required=False)
+    ordering = serializers.ChoiceField(required=False, choices=list(ORDERINGS))
+
+    def validate(self, params):
+        if (
+            "min_price" in params
+            and "max_price" in params
+            and params["min_price"] > params["max_price"]
+        ):
+            raise serializers.ValidationError(
+                {"min_price": "min_price cannot be greater than max_price."}
+            )
+        return params

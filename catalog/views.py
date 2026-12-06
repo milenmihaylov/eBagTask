@@ -1,9 +1,11 @@
 from django.db.models import ProtectedError
 from rest_framework import viewsets
+from rest_framework.decorators import action
 
 from .exceptions import Conflict
 from .models import Category, Product
-from .serializers import CategorySerializer, ProductSerializer
+from .search import search_products
+from .serializers import CategorySerializer, ProductSearchParamsSerializer, ProductSerializer
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -28,3 +30,15 @@ class ProductViewSet(viewsets.ModelViewSet):
     # here and avoid one extra query per product.
     queryset = Product.objects.select_related("category")
     serializer_class = ProductSerializer
+
+    @action(detail=False)
+    def search(self, request):
+        """Search products by q, min_price, max_price, category, in_stock and ordering."""
+        # .dict() matters: given the raw QueryDict, DRF treats a missing
+        # in_stock as False instead of "not asked".
+        params = ProductSearchParamsSerializer(data=request.query_params.dict())
+        params.is_valid(raise_exception=True)
+
+        products = search_products(params.validated_data)
+        page = self.paginate_queryset(products)
+        return self.get_paginated_response(self.get_serializer(page, many=True).data)
