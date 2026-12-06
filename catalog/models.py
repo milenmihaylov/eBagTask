@@ -1,8 +1,10 @@
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
+from django.db.models.functions import Upper
 
 CENT = Decimal("0.01")
 
@@ -76,6 +78,21 @@ class Product(models.Model):
 
     class Meta:
         ordering = ["id"]
+        indexes = [
+            # Price range filter of the search endpoint.
+            models.Index(fields=["price_in_cents"], name="product_price_idx"),
+            # Trigram indexes for the search. "Close to a word in the title"
+            # reads the plain column...
+            GinIndex(fields=["title"], opclasses=["gin_trgm_ops"], name="product_title_trgm"),
+            GinIndex(fields=["title_bg"], opclasses=["gin_trgm_ops"], name="product_title_bg_trgm"),
+            # ...while icontains compares upper-cased text, so it needs
+            # indexes on the upper-cased columns.
+            GinIndex(OpClass(Upper("title"), name="gin_trgm_ops"), name="product_title_upper_trgm"),
+            GinIndex(
+                OpClass(Upper("title_bg"), name="gin_trgm_ops"), name="product_title_bg_upper_trgm"
+            ),
+            GinIndex(OpClass(Upper("sku"), name="gin_trgm_ops"), name="product_sku_upper_trgm"),
+        ]
 
     def __str__(self):
         return f"{self.title} ({self.sku})"

@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "rest_framework.authtoken",
     "catalog",
@@ -63,6 +64,12 @@ DATABASES = {
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        "OPTIONS": {
+            # Search: how close a misspelled word must be to a word in a
+            # product title, from 0 (anything) to 1 (identical). PostgreSQL's
+            # pg_trgm reads this on every connection; its default is 0.5.
+            "options": "-c pg_trgm.strict_word_similarity_threshold=0.3",
+        },
     }
 }
 
