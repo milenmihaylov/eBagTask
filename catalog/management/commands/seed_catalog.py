@@ -26,10 +26,16 @@ class Command(BaseCommand):
             for item in items:
                 path = tuple(item["category"])
                 if path not in categories:
-                    # Category names are unique, so the name alone is the key.
-                    parent, _ = Category.objects.get_or_create(name=path[0])
-                    categories[path], _ = Category.objects.get_or_create(
-                        name=path[1], defaults={"parent": parent}
+                    parent_bg, child_bg = item["category_bg"]
+                    # Category names are unique, so the English name alone is
+                    # the key. An existing category keeps its parent.
+                    parent, _ = Category.objects.update_or_create(
+                        name=path[0], defaults={"name_bg": parent_bg}
+                    )
+                    categories[path], _ = Category.objects.update_or_create(
+                        name=path[1],
+                        defaults={"name_bg": child_bg},
+                        create_defaults={"name_bg": child_bg, "parent": parent},
                     )
 
                 # Keyed on SKU, so a second run updates the same row. is_active
@@ -38,7 +44,9 @@ class Command(BaseCommand):
                     sku=item["sku"],
                     defaults={
                         "title": item["title"],
+                        "title_bg": item["title_bg"],
                         "description": item["description"],
+                        "description_bg": item["description_bg"],
                         "price_in_cents": to_cents(Decimal(item["price"])),
                         "in_stock": item["in_stock"],
                         "category": categories[path],
