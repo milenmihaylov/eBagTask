@@ -5,5 +5,3 @@ __pycache__/
 db.sqlite3
 .env
 media/
-PLAN.md
-PLAN_SEARCH.md

@@ -42,4 +42,4 @@ then `pip install -r requirements.txt`. Never edit `requirements.txt` by hand.
 - Keep it simple: this is a demo the owner must explain line by line. Do not add hardening, tooling, abstractions or dependencies that were not asked for; ask first.
 - Host-side `manage.py` commands need the environment loaded first (`set -a; . ./.env; set +a`).
 - Commit only when asked, and never push without being asked. Small commits, one concern each; stage files by path, never `git add -A`. No `Co-Authored-By` or other AI attribution lines.
-- Never commit `.env`, `media/`, `PLAN.md` or `PLAN_SEARCH.md`.
+- Never commit `.env` or `media/`. The plan files (`PLAN.md`, `PLAN_SEARCH.md`) are tracked as a record of each step; do not edit a plan that has been implemented.
