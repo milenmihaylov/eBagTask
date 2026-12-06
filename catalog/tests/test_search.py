@@ -227,3 +227,13 @@ class ProductSearchAPITests(CatalogFixture, APITestCase):
             response = self.search(q="ябълка")
 
         self.assertEqual(response.data["count"], 4)
+
+
+class SearchPageTests(TestCase):
+    def test_demo_page_has_the_search_form_and_points_at_the_api(self):
+        response = self.client.get(reverse("search-page"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for parameter in ["q", "min_price", "max_price", "category", "in_stock", "ordering"]:
+            self.assertContains(response, f'name="{parameter}"')
+        self.assertContains(response, reverse("product-search"))

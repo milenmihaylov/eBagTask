@@ -25,6 +25,7 @@ Then open:
 
 - http://localhost:8000/api/ for the browsable API
 - http://localhost:8000/admin/ for the admin
+- http://localhost:8000/search/ for a demo page that calls the search API
 
 ## API
 
@@ -107,7 +108,9 @@ Every word in `q` must match, and different words may match in different languag
 
 A bad value returns 400 and names the parameter, for example when `min_price` is greater than `max_price`. Unknown parameters are ignored. The response has the same shape and product fields as the product list.
 
-There is no search bar: this is an API, and a storefront would own that. To try it in a browser, open http://localhost:8000/api/products/search/?q=ябалка and change the parameters in the address bar. The products page links to it under "Extra Actions".
+To try it without typing URLs, open http://localhost:8000/search/. It is a demo page with one field per parameter. It calls the endpoint and shows the request and the JSON response exactly as the API returns it. Empty fields are not sent. It is one HTML template with a little JavaScript, not a storefront.
+
+The endpoint also has its own browsable API page at http://localhost:8000/api/products/search/?q=ябалка, linked from the products page under "Extra Actions".
 
 A misspelled Bulgarian word:
 

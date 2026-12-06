@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Product search</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    label { display: inline-block; margin: 0 1rem 0.75rem 0; }
+    input, select { display: block; margin-top: 0.25rem; padding: 0.3rem; }
+    input[name="q"] { width: 24rem; }
+    pre { background: #f4f4f4; padding: 1rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Product search</h1>
+  <p>
+    A demo page for <code>GET {% url 'product-search' %}</code>.
+    Each field is one query parameter; empty fields are not sent.
+  </p>
+
+  <form id="search">
+    <label>q <input name="q" placeholder="ябалка, aple, 9185…" autofocus></label>
+    <label>min_price <input name="min_price" type="number" min="0" step="0.01"></label>
+    <label>max_price <input name="max_price" type="number" min="0" step="0.01"></label>
+    <label>category
+      <select name="category"><option value="">any</option></select>
+    </label>
+    <label>in_stock
+      <select name="in_stock">
+        <option value="">any</option>
+        <option value="true">true</option>
+        <option value="false">false</option>
+      </select>
+    </label>
+    <label>ordering
+      <select name="ordering">
+        <option value="">closest first</option>
+        <option>price</option>
+        <option>-price</option>
+        <option>title</option>
+        <option>-title</option>
+        <option>title_bg</option>
+        <option>-title_bg</option>
+        <option>-created_at</option>
+      </select>
+    </label>
+    <label>page <input name="page" type="number" min="1"></label>
+    <label>page_size <input name="page_size" type="number" min="1" max="100"></label>
+    <div><button type="submit">Search</button></div>
+  </form>
+
+  <p>Request: <a id="request" target="_blank"></a></p>
+  <pre id="output">Results appear here as the JSON the API returns.</pre>
+
+  <script>
+    const form = document.getElementById("search");
+    const request = document.getElementById("request");
+    const output = document.getElementById("output");
+
+    // Fill the category list from the API.
+    fetch("{% url 'category-list' %}?page_size=100")
+      .then((response) => response.json())
+      .then((data) => {
+        for (const category of data.results) {
+          form.category.add(new Option(`${category.name} / ${category.name_bg}`, category.id));
+        }
+      });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      // Send only the fields that are filled in: the API rejects empty values.
+      const params = new URLSearchParams();
+      for (const [name, value] of new FormData(form)) {
+        if (value.trim() !== "") params.append(name, value.trim());
+      }
+      const url = "{% url 'product-search' %}?" + params;
+
+      request.href = url;
+      request.textContent = decodeURIComponent(url);
+
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      const body = await response.json();
+      output.textContent = `HTTP ${response.status}\n` + JSON.stringify(body, null, 2);
+    });
+  </script>
+</body>
+</html>

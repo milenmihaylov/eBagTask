@@ -27,6 +27,7 @@ then `pip install -r requirements.txt`. Never edit `requirements.txt` by hand.
 - `catalog/` the only app: models, serializers, views, admin, `seed_catalog` command, tests.
 - `catalog/search.py` the product search: `search_products()` builds the queryset for `/api/products/search/`.
 - `catalog/seed_data/` demo products (`catalog.json`) and their images.
+- `templates/search.html` demo page at `/search/`: a form that calls the search API and shows its JSON. No build step, no framework.
 
 ## Conventions
 
