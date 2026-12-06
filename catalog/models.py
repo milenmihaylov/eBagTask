@@ -58,6 +58,20 @@ class Category(models.Model):
             node = node.parent
         return False
 
+    def subtree_ids(self) -> list[int]:
+        """Ids of this category and every category below it. One query per level."""
+        ids = [self.pk]
+        level = [self.pk]
+        while level:
+            # exclude(): a loop in the data cannot make this run forever.
+            level = list(
+                Category.objects.filter(parent__in=level)
+                .exclude(pk__in=ids)
+                .values_list("pk", flat=True)
+            )
+            ids.extend(level)
+        return ids
+
 
 class Product(models.Model):
     title = models.CharField(max_length=255)
