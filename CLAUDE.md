@@ -25,6 +25,7 @@ then `pip install -r requirements.txt`. Never edit `requirements.txt` by hand.
 
 - `ebagtask/` project settings and root URLs. Settings read environment variables only.
 - `catalog/` the only app: models, serializers, views, admin, `seed_catalog` command, tests.
+- `catalog/search.py` the product search: `search_products()` builds the queryset for `/api/products/search/`.
 - `catalog/seed_data/` demo products (`catalog.json`) and their images.
 
 ## Conventions
@@ -34,7 +35,10 @@ then `pip install -r requirements.txt`. Never edit `requirements.txt` by hand.
 - List endpoints are paginated and must run a fixed number of queries: use `select_related` / `prefetch_related` and add an `assertNumQueries` test.
 - Foreign keys use `on_delete=PROTECT`; a blocked delete returns 409 through `catalog.exceptions.Conflict`.
 - Tests use Django's `TestCase` / DRF's `APITestCase`, not pytest.
+- English text lives in `title`, `description` and `name`; Bulgarian in the `_bg` columns, which are optional.
+- Search behaviour lives in `search_products()`. Every change to it needs a unit test in `catalog/tests/test_search.py`.
+- The typo threshold is the `pg_trgm.strict_word_similarity_threshold` connection option in `settings.DATABASES`, not a constant in the code.
 - Keep it simple: this is a demo the owner must explain line by line. Do not add hardening, tooling, abstractions or dependencies that were not asked for; ask first.
 - Host-side `manage.py` commands need the environment loaded first (`set -a; . ./.env; set +a`).
 - Commit only when asked, and never push without being asked. Small commits, one concern each; stage files by path, never `git add -A`. No `Co-Authored-By` or other AI attribution lines.
-- Never commit `.env`, `media/` or `PLAN.md`.
+- Never commit `.env`, `media/`, `PLAN.md` or `PLAN_SEARCH.md`.
